@@ -1,5 +1,5 @@
 import { pool } from '../db/connection';
-import { emitUniverseEvent } from '../index';
+import { emitUniverseEvent, emitPlayerEvent } from '../index';
 import { Message, MessageType, KnownTrader } from '../../../shared/types';
 
 interface SendMessageParams {
@@ -93,9 +93,8 @@ export async function sendMessage(params: SendMessageParams): Promise<Message> {
       timestamp: new Date().toISOString()
     });
   } else if (messageType === 'DIRECT' && recipientId) {
-    // For direct messages, emit to the specific recipient (if they're online)
-    // This could be enhanced to emit to specific players, but for now we'll use universe-wide
-    emitUniverseEvent(sender.universe_id, 'new_message', {
+    // Direct message alerts go to the recipient's own room only
+    emitPlayerEvent(recipientId, 'new_message', {
       recipientId,
       sender: sender.corp_name,
       subject: subject || 'Direct Message',
