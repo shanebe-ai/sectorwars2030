@@ -868,10 +868,18 @@ describe('Pirate Flotilla dynamic event', () => {
       await setPlayer({ current_sector: 29, ship_fighters: 5, ship_shields: 0 });
       await setCargo({ fuel: 40 });
 
+      // Keep the 0.25% warp misfire from throwing a jump off course
+      // mid test. Every other roll stays random.
+      const realRandom = Math.random.bind(Math);
       const move = async (dest: number) => {
         const req = { body: { destinationSector: dest }, user: { userId: testUserId } } as any;
         const res = mockRes();
-        await moveToSector(req, res);
+        const spy = jest.spyOn(Math, 'random').mockImplementation(() => 0.01 + realRandom() * 0.98);
+        try {
+          await moveToSector(req, res);
+        } finally {
+          spy.mockRestore();
+        }
         return res.json.mock.calls[0][0];
       };
 
