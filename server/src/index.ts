@@ -32,6 +32,7 @@ import eventRoutes from './routes/events';
 import npcRoutes from './routes/npcs';
 import seasonRoutes from './routes/seasons';
 import { apiLimiter, parseTrustProxy } from './middleware/rateLimit';
+import { authenticateSocketToken, resolveSocketRooms } from './utils/socketAuth';
 import { startPortRegeneration } from './services/portService';
 import { startFighterMaintenance } from './services/maintenanceService';
 import { startEconomyTick } from './services/economyService';
@@ -203,30 +204,40 @@ app.use('/api/npcs', npcRoutes);
 app.use('/api/seasons', seasonRoutes);
 
 // WebSocket connection handling
+// Every socket must carry a valid JWT (see utils/socketAuth.ts).
+io.use((socket, next) => {
+  const userId = authenticateSocketToken(socket.handshake);
+  if (!userId) return next(new Error('unauthorized'));
+  socket.data.userId = userId;
+  next();
+});
+
 io.on('connection', (socket) => {
   console.log(`[WS] Client connected: ${socket.id}`);
 
-  // Player joins a sector room to receive notifications
-  socket.on('join_sector', async (data: { universeId: number; sectorNumber: number; playerId: number }) => {
-    const sectorRoomName = `universe_${data.universeId}_sector_${data.sectorNumber}`;
-    const universeRoomName = `universe_${data.universeId}`;
-    const playerRoomName = `player_${data.playerId}`;
+  // Player joins their rooms. The rooms come from the database, not from
+  // the client: its own player in that universe and that player's current
+  // sector. Any playerId or sectorNumber the client sends is ignored.
+  socket.on('join_sector', async (data: { universeId: number; sectorNumber?: number; playerId?: number }) => {
+    try {
+      const rooms = await resolveSocketRooms(socket.data.userId, data?.universeId);
+      if (!rooms) return;
 
-    // Leave any previous sector rooms for this universe
-    socket.rooms.forEach(room => {
-      if (room.startsWith(`universe_${data.universeId}_sector_`)) {
-        socket.leave(room);
-      }
-    });
+      // Leave any previous sector rooms for this universe
+      socket.rooms.forEach(room => {
+        if (room.startsWith(`${rooms.universeRoom}_sector_`) && room !== rooms.sectorRoom) {
+          socket.leave(room);
+        }
+      });
 
-    // Join the universe room (for broadcasts), sector room, and personal player room
-    socket.join(universeRoomName);
-    socket.join(sectorRoomName);
-    socket.join(playerRoomName);
-    console.log(`[WS] Player ${data.playerId} joined ${sectorRoomName} and personal room`);
-
-    // Store player info on socket for later use
-    (socket as any).playerData = data;
+      // Join the universe room (for broadcasts), sector room, and personal player room
+      socket.join(rooms.universeRoom);
+      socket.join(rooms.sectorRoom);
+      socket.join(rooms.playerRoom);
+      console.log(`[WS] Player ${rooms.playerId} joined ${rooms.sectorRoom} and personal room`);
+    } catch (error) {
+      console.error('[WS] join_sector failed:', error);
+    }
   });
 
   // Player leaves sector (called before moving)

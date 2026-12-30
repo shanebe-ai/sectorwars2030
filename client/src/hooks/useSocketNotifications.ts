@@ -72,9 +72,11 @@ useEffect(() => {
     return;
   }
 
-    // Connect to WebSocket server
+    // Connect to WebSocket server. The server only lets in sockets with a
+    // valid login token and picks our rooms from it.
     const socket = io(API_URL.replace('/api', ''), {
-      transports: ['websocket', 'polling']
+      transports: ['websocket', 'polling'],
+      auth: (cb) => cb({ token: localStorage.getItem('token') || '' })
     });
     
     socketRef.current = socket;
