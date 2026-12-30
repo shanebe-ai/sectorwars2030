@@ -26,6 +26,9 @@ BBS commands:
 | `l` | Planet scan for this sector |
 | `b` | Bounty board |
 | `k` | Market board |
+| `season` | This season's standings and title race |
+| `pay`, `fight`, `flee` | Answer a pirate hail |
+| `u` | Switch universe, if you fly in more than one |
 | `?` | Help |
 | `q` | Quit to login |
 
@@ -70,6 +73,10 @@ So an **SBB** port sells fuel and a **BSS** port buys fuel. Load up at the first
 
 Your first run: find an SBB port, fill your holds with fuel, take it to a BSS port and sell it. Do that until you can afford a better ship than the Scout.
 
+### Prices move
+
+The economy is alive. Hammer the same port with the same cargo and the price drops on you. Leave it alone and it drifts back. Ports restock over time, and every so often one runs short of something (scarcity, prices up) or gets flooded with it (surplus, prices down) for a while. The market board (`k` in BBS mode) shows what's going on, so check it before a long haul.
+
 ### Colonists
 
 Some ports sell colonists. They aren't cargo for selling, they're workers for your planets. A planet needs thousands to be worth much, so it's smart to start buying early.
@@ -100,6 +107,10 @@ Some tips:
 **Mines** blow up when someone outside your corp warps in. Your corp mates are safe.
 
 **Beacons** show a message to every ship that enters the sector. Something like "This sector belongs to NovaCorp, turn around." People can shoot them down but it costs them fighters.
+
+### Bounties
+
+Somebody keeps blowing you up? Put a bounty on them. The minimum is ₡5,000 and you can sign it or stay anonymous. Your credits go into escrow right away and whoever kills the target collects. If nobody does in 7 days you get your money back, minus a 10% listing fee. The bounty board (`b` in BBS mode) shows every open contract and where the target was last seen, and hunters get their own leaderboard.
 
 ## Planets
 
@@ -168,7 +179,7 @@ Rules that never change:
 
 * Nothing happens in TerraSpace (sectors 1 to 10)
 * At most two events run at the same time
-* Events never destroy your ship, cargo or credits. They cost you turns and time.
+* Events never destroy your ship or touch your credits. They cost you turns and time. The one thing that can cost you cargo is losing to pirates.
 
 ### Ion storms
 
@@ -193,6 +204,45 @@ Sometimes a port's workers walk out. While it's on strike:
 * When the strike ends the port restocks and its prices dip for a bit
 
 The Stardock never goes on strike.
+
+### Trade booms
+
+Buyers in one region go nuts for one commodity, and ports there pay up to 30% more for it until the rush cools off. TNN tells you what and where ahead of time, so fill your holds and go.
+
+### Salvage fields
+
+A debris field settles over a few sectors and there are derelicts drifting in it. First finder takes all. When the field breaks up, whatever nobody grabbed is gone.
+
+### TerraCorp contracts
+
+TerraCorp needs a pile of one commodity delivered to one port. Every unit anyone sells there counts toward the goal, and the credit pool gets split by how much each pilot delivered. Miss the goal and it still pays out, just at half rate. Good one for corps.
+
+### Pirate flotillas
+
+A pirate flotilla moves into a group of sectors. Toll pirates hail you and want 10% of your cargo for safe passage. You can:
+
+* **Pay:** you get their terms, peace for good or for a while. Pirates aren't always honest though, so don't count on it.
+* **Run:** decent odds, not guaranteed.
+* **Fight:** normal combat. Win and TerraCorp pays you a bonus for the kill.
+
+Some pirates are raiders and attack on sight. Their sectors get a red flag on TNN and on the map. Losing to a pirate costs your cargo and nothing else. Your ship, credits and bank are safe.
+
+## Anomalies
+
+Smaller than events, these are temporary weather in a single sector:
+
+* **Ion storm:** shields don't work in the sector, so any fight there is fighters only. Not the same thing as the big ion storm event
+* **Gravity well:** warping out costs 2 turns instead of 1. There's always a way out.
+* **Radiation pocket:** slowly eats any fighters and mines left in the sector
+* **Nebula:** hides ships and beacons from scans
+
+## Derelicts
+
+Abandoned ships turn up in deep space. TNN passes on the rumor and the first one to find it takes it. Boarding costs 3 turns.
+
+* **Wrecks:** easy pickings, some cargo and credits
+* **Ghost ships:** better loot, but their defenses fight back
+* **Intact liners:** rare. Claim it and swap into it as your new ship, or sell it for a flat ₡200,000 if your hull is already better
 
 ## NPC traders
 
@@ -265,7 +315,7 @@ You start in a **Scout**. The normal path up is:
 3. Freighter to **Merchant Cruiser**: good mix of cargo and combat
 4. Merchant Cruiser to **Corporate Flagship**: the top ship
 
-The Stardock also sells a few specialty combat ships.
+The Stardock also sells five specialty combat ships: the Scout Marauder, Missile Frigate, Havoc Gunstar, Tholian Sentinel and Interdictor Cruiser. They fight better and haul worse.
 
 When you buy a new ship your old one is traded in, which knocks a good amount off the price. Your fighters, shields and cargo move over, up to what the new ship can hold.
 
@@ -289,6 +339,16 @@ What gets you killed:
 What keeps you alive: TerraSpace, your Ship's Log, the bank, a corp, Plot Course and Alien Comms.
 
 Some manners: don't camp Sol hunting new players, let people go if they pay up, and think twice before mining a sector someone has claimed.
+
+## Flying in more than one universe
+
+You can have a ship in more than one universe on the same account. When you do, you pick which one to play from a picker screen when you log in, and you can switch any time with the UNIVERSES button (or `u` in BBS mode). Only got one ship? You won't see any of this.
+
+## Seasons
+
+Each universe runs 30 day seasons. A season is a chapter, not a reset. Nothing gets wiped, not your ship, cargo, credits or planets. What counts is how much you gain during the season, so you don't need to have been here since day one to win. TNN warns everyone before a season ends, and the final standings and titles go into the Hall of Fame. Check the This Season tab in RANKINGS, or type `season` in BBS mode.
+
+Some seasons have a theme. **Pirate Season** means flotillas and salvage fields show up a lot more, TerraCorp pays 1.5 times the usual bonus for every pirate you kill, and whoever earns the most bounty credits gets crowned **Top Bounty Hunter**. TerraSpace still stays safe and TNN still warns you first.
 
 ## Is there an end?
 

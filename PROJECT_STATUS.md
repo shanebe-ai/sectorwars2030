@@ -11,8 +11,8 @@
 **Ports**: Backend (3000), Client (5173), Admin (5174)
 
 **Current State**: ✅ Fully functional multiplayer game, deployed to production, with all core features implemented and tested
-**Latest Update**: 2026-10-22 - Smuggling shipped to production (migration 035, verified live); Seasons and Hall of Fame shipped 2026-10-20 (migration 034), Season 1 running in Alpha Universe through 2026-11-20; full test suite at 229/229
-**Ready For**: Multiplayer testing, ongoing feature work
+**Latest Update**: 2026-12-30. Season chapters, Pirate Season and the universe picker (PR 8, migration 041) merged locally, not deployed yet. Server now refuses to start without JWT_SECRET. Season 1 ended 2026-11-20. Test suite at 339 cases
+**Ready For**: Deploy of PR 8 plus migration 041, then HTTPS with a domain, then multiplayer testing
 
 **Key Files to Review**:
 - [README.md](README.md) - User-facing documentation, feature list
@@ -438,17 +438,14 @@ Modern web-based multiplayer space trading game with ASCII art, cyberpunk aesthe
   - Net cost displayed for all ships
   - Cargo/fighters/shields transfer to new ship (limited by capacity)
   - Lost cargo/equipment warning message
-- **Ship Types Available** (10 ships from Escape Pod to Dreadnought):
-  - **Escape Pod** (5 holds, 0 fighters, 0 shields, ₡0) - Emergency vessel
-  - **Scout** (20 holds, 10 fighters, 10 shields, ₡10,000) - Starting exploration ship
-  - **Trader** (60 holds, 20 fighters, 20 shields, ₡50,000) - Basic trading vessel
-  - **Interceptor** (30 holds, 40 fighters, 30 shields, ₡75,000) - Fast combat vessel with enhanced fighter capacity
-  - **Freighter** (125 holds, 40 fighters, 40 shields, ₡125,000) - Mid-tier cargo ship
-  - **Transport** (400 holds, 50 fighters, 80 shields, ₡200,000) - Specialized cargo vessel with massive hold capacity
-  - **Merchant Cruiser** (250 holds, 80 fighters, 80 shields, ₡250,000) - Advanced trading ship
-  - **Battlecruiser** (100 holds, 200 fighters, 200 shields, ₡350,000) - Heavy combat ship with superior firepower
-  - **Corporate Flagship** (500 holds, 150 fighters, 150 shields, ₡500,000) - Elite trading vessel
-  - **Dreadnought** (200 holds, 400 fighters, 500 shields, ₡750,000) - Massive warship with overwhelming combat capabilities
+- **Ship Types Available** (11 ships, updated 2026-12-30; the old 10 ship list with the Dreadnought was never built):
+  - Escape Pod plus the five on the trade path (Scout, Trader, Freighter, Merchant Cruiser, Corporate Flagship). Stats in the Ship Progression table under Game Mechanics Reference, seeded by `server/src/db/seedShipTypes.ts`
+  - Five specialty combat ships sold at every Stardock, added by migration 031:
+    - **Scout Marauder** (35 holds, 30 fighters, 200 shields, ₡30,000)
+    - **Missile Frigate** (45 holds, 25 fighters, 300 shields, ₡100,000)
+    - **Havoc Gunstar** (80 holds, 45 fighters, 1,500 shields, ₡350,000)
+    - **Tholian Sentinel** (60 holds, 35 fighters, 1,800 shields, ₡400,000)
+    - **Interdictor Cruiser** (100 holds, 60 fighters, 2,500 shields, ₡750,000)
 
 ### 16. Planet Management System (NEW!)
 - **Planet Service** ([server/src/services/planetService.ts](server/src/services/planetService.ts)) ✅
@@ -1171,11 +1168,23 @@ When implementing new features:
 
 ---
 
-**Last Updated:** 2026-10-22
-**Status:** Seasons, Hall of Fame, and Smuggling live in production; Season 1 running in Alpha Universe through 2026-11-20
-**Current Session:** Smuggling ship and documentation catch up
-**Next Priority:** Multiplayer testing
+**Last Updated:** 2026-12-30
+**Status:** Live in production through the Pirate Flotilla (migration 040). PR 8 merged locally and waiting to go out with the next push. Season 1 ended 2026-11-20
+**Current Session:** Fix pass before the write up: JWT fallback removed, PR 8 merged, docs caught up, rename leftovers cleaned
+**Next Priority:** Push and deploy, run migration 041 by hand, start the first themed season, then HTTPS
 **Recent Changes:**
+- ✅ **Fix pass before the write up (2026-12-30, local, not pushed yet):**
+  - `server/src/utils/jwt.ts` no longer falls back to a default secret. The server throws at startup if JWT_SECRET isn't set. The production secret was already different from the one that sat in git history, so this just closes the door for good.
+  - PR 8 merged into main locally: season chapters, Pirate Season and the universe picker. Migration 041 has to be run by hand with psql AFTER the deploy, since the file only lands on the server with that push. Until it runs, the code acts like before, except starting a season says migration 041 isn't applied. It's additive and safe to re run, and it has its GRANTs.
+  - README, PLAYER_GUIDE and this file caught up on everything since Oct 22: living economy, bounties, derelicts and anomalies, all seven dynamic events, 11 ships (no Dreadnought), mobile done, season chapters, universe picker.
+  - Rename leftovers cleaned up in comments, banners, seed text and package descriptions. Database name, /home/tradewars paths, pm2 process names and browser storage keys stay as they are on purpose, since changing them would break the live box or reset player settings.
+- ✅ **Season chapters, Pirate Season and the universe picker (PR 8, built 2026-11-20, merged 2026-12-30):**
+  - Seasons are themed chapters of one persistent world. Nothing resets. New seasons score net worth gained against a snapshot taken at the start (`season_baselines`); late joiners get their snapshot when they show up. Season 1 kept its original scoring.
+  - Theme config lives in `server/src/services/seasonThemes.ts`. Pirate Season reweights event seeding (flotillas 30%, salvage 20%, everything else 10% each), pays 1.5x the TerraCorp pirate kill bonus, and awards a Top Bounty Hunter title. Titles are archived in `season_titles` and announced on TNN.
+  - Universe picker: the JWT carries the picked playerId and `server/src/utils/activePlayer.ts` scopes all the user_id player lookups to it. Old tokens fall back to the newest player. New `POST /api/players/:id/select`, a picker screen, a UNIVERSES button and a BBS `u` command.
+  - New tests: `seasonChapters.test.ts` (17), `universePicker.test.ts` (14), plus a Pirate Season payout test in `pirateFlotilla.test.ts`. 339 test cases total.
+- ✅ **Pirate Flotilla (2026-10-26, migration 040):** toll pirates (10% cargo), raiders that attack on sight, pay, flee or fight, TerraCorp kill bonus. Losing only ever strips cargo. Shown in the sector view, BBS mode and the admin events panel.
+- ✅ **More dynamic events (2026-10-22, migrations 036 to 039):** events on/off switch and admin events panel, Trade Boom, salvage fields, TerraCorp contracts. Seven event types total.
 - ✅ **Seasons, Hall of Fame, and Smuggling (2026-10-20 to 2026-10-22):**
   - Seasons and Hall of Fame shipped 2026-10-20 (migration 034): 30 day seasons, live standings in rankings, BBS mode, and the admin panel, TNN end warnings, final standings archived to the Hall of Fame.
   - Smuggling shipped 2026-10-22 (migration 035): contraband goods, black markets with last tick prices, customs patrols and scans, confiscation with fines and customs auctions, 48 hour flagged marker for repeat offenders, derelict stashes, admin patrol controls. Verified live in production the same day.

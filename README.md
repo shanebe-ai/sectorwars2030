@@ -2,6 +2,8 @@
 
 A browser remake of TradeWars 2002, the old BBS space trading game. Built with React, Node/Express, PostgreSQL and Socket.io, plus an admin app. It used to be called TradeWars 2030; the repo lives at shanebe-ai/sectorwars2030 now.
 
+To be clear up front, this is a proof of concept. It's a passion project that shows how I build software with AI agents, not a polished commercial game. It is live, people can play it, and the code is all here.
+
 You can play it two ways. **Cyber mode** is the full color version. **BBS mode** is a green screen terminal with the classic TW2002 commands. Both work on desktop and phone.
 
 ## How this gets built
@@ -10,7 +12,7 @@ I should be upfront about how this project works, because it is not how I built 
 
 I write the specs. Every feature in this game started as a design doc I wrote out first: what it does, what it must never do, how it gets tested. Then I hand the spec to AI agents and they write a lot of the code. I run more than one. One of them is called Scanocrates, and it once committed a security patch I never asked for, then confessed. I wrote a LinkedIn post about that. It is still funny to me, and it is also exactly why nothing ships on an agent's say so.
 
-My job in the loop is the engineering judgment. I review the diffs. I apply every production database migration myself, by hand, one command at a time. I playtest everything before it goes live, and I find things the tests miss, like the sector display that proudly showed "undefined" where the sector number should be, or the mode toggle labeled so confusingly that I could not tell which way it switched. The test suite sits at 307 tests and all of it has to pass before a push. When it does not, the agents hear about it.
+My job in the loop is the engineering judgment. I review the diffs. I apply every production database migration myself, by hand, one command at a time. I playtest everything before it goes live, and I find things the tests miss, like the sector display that proudly showed "undefined" where the sector number should be, or the mode toggle labeled so confusingly that I could not tell which way it switched. The test suite sits at 339 tests and all of it has to pass before a push. When it does not, the agents hear about it.
 
 So the commits say Shane Bennett because that is accurate in the way that counts. I am accountable for what ships. The agents are fast and tireless and occasionally overconfident, and directing them well is most of the skill now. This repo is me practicing that in public.
 
@@ -66,7 +68,7 @@ flowchart LR
 ## Project Structure
 
 ```
-tradewars2030/
+sectorwars2030/
 ├── client/          # Player frontend (React + Vite + TypeScript)
 ├── admin/           # Admin panel (React + Vite + TypeScript)
 ├── server/          # Backend API (Node.js + Express + TypeScript)
@@ -104,6 +106,8 @@ psql tradewars < src/db/schema.sql
 cp server/.env.example server/.env
 # Edit server/.env with your database credentials
 ```
+
+Set JWT_SECRET in server/.env to a long random string. The server won't start without it, on purpose. There's no default secret to fall back on anymore.
 
 ### Server Setup
 
@@ -163,7 +167,9 @@ See [server/src/db/schema.sql](server/src/db/schema.sql) for complete schema.
 - **Space trading**: Buy/sell fuel, organics, equipment at ports
 - **Port types**: 8 port configurations for strategic trading routes
 - **Player-to-player trading**: Make trade offers to other pilots, with a 25% robbery gamble for the bold (failed robberies trigger combat)
-- **Ship progression**: 10 ships from Escape Pod to Dreadnought
+- **Ship progression**: 11 ships. The Escape Pod, five on the normal trade path from Scout up to Corporate Flagship, and five specialty combat ships at the Stardock (Scout Marauder, Missile Frigate, Havoc Gunstar, Tholian Sentinel, Interdictor Cruiser)
+- **Living economy**: port prices move with what players buy and sell, then drift back to normal over time. Ports restock on their own, and now and then a port hits a scarcity or a surplus for a while. The market board shows where the money is
+- **Universe picker**: one account can fly a ship in more than one universe. Pick which one you're playing from a picker screen, the UNIVERSES button, or `u` in BBS mode. If you only have one ship you never see it
 - **TW2002-style warp ranges**: Constrained warp destinations (±50-200 sectors) create natural trade routes and strategic territory
 - **Warp drive misfire**: 0.25% chance of malfunction sending you to a random sector
 - **TerraSpace safe zone**: Protected starting area (2% of universe, minimum 10 sectors) where aggressive aliens cannot enter
@@ -195,10 +201,21 @@ See [server/src/db/schema.sql](server/src/db/schema.sql) for complete schema.
   - Mines: ₡10,000 each, 75-225 damage per explosion
   - Beacons: Personal markers with custom messages
 - **Genesis Torpedoes**: Create new planets anywhere (₡50,000 each)
+- **Bounties**: put a price on another pilot's head (₡5,000 minimum), signed or anonymous. The credits sit in escrow until someone collects or the contract runs out after 7 days, and an expired bounty comes back to you minus a 10% listing fee. Bounty hunters get their own leaderboard
+- **Derelicts and anomalies**: wrecks, ghost ships and the odd intact liner drift into deep space, first finder takes all. Boarding costs turns, ghost ships fight back, and a liner can be claimed as your new ship or sold for a flat bounty. Anomalies are temporary sector weather: ion storms that knock out shields in a fight, gravity wells that cost an extra turn to warp out of, radiation pockets that eat deployed fighters and mines, and nebulas that hide ships from scans
 - **Ship Log**: Auto-logging of discoveries (ports, planets, StarDocks, dead-ends)
-- **Dynamic events**: The universe acts on its own: ion storms that scramble warps (misfires, extra turns, failed jumps, salvage on entry), alien incursions you can fight for alien salvage and hunter leaderboard credit, and port strikes that close a port and push demand prices up at neighbouring ports. Everything is forecast on TNN first, never targets TerraSpace, max two at a time
+- **Dynamic events**: the universe does stuff on its own. Seven event types so far:
+  - Ion storms that scramble warps (misfires, extra turns, failed jumps, salvage on entry)
+  - Alien incursions you can fight for alien salvage and hunter leaderboard credit
+  - Port strikes that close a port and push prices up at the ports next door
+  - Trade booms, where ports in a region pay up to 30% more for one commodity
+  - Salvage fields full of derelicts for whoever gets there first
+  - TerraCorp contracts, a delivery goal with a credit pool split by share among everyone who hauls for it
+  - Pirate flotillas that stop traders for a 10% cargo toll. Pay, run or fight. Losing to a pirate costs your cargo and nothing else, and TerraCorp pays a bonus per pirate killed
+
+  Every event is forecast on TNN first, never touches TerraSpace, and there are never more than two running at once. Admins can switch events off or force one to start
 - **NPC trader traffic**: Eight named independent traders per universe warp between ports and trade small amounts through the living economy, so stock and prices move even with no players online. Hail them in sector for market tips drawn from live prices
-- **Seasons and Hall of Fame**: 30 day competitive seasons run per universe. Standings track net worth, experience, kills and planets while the season runs, TNN warns everyone before the end, and the final standings are archived in a Hall of Fame when the season closes. Ending a season never touches your ship, cargo, credits or planets
+- **Seasons and Hall of Fame**: 30 day seasons run per universe, and they're themed chapters of one world, not resets. Nothing gets wiped. A season scores what you gain during it, so a late joiner has a real shot. TNN warns everyone before the end, and the final standings and titles go into the Hall of Fame. The first theme is **Pirate Season**: flotillas and salvage fields show up way more often, TerraCorp pays 1.5 times the usual pirate bonus, and whoever earns the most bounty credits is crowned Top Bounty Hunter. A This Season tab in RANKINGS shows the race
 - **Smuggling**: Three contraband goods (Banned Tech Components, Restricted Medical Compounds, Stolen Artifacts) that legal ports refuse to touch. Black markets open at ports on the economy tick and quote prices as of the last tick, so the price you saw before arriving can move. Customs patrols sweep sectors outside TerraSpace and scan holds for contraband; get caught and the cargo is seized, you pay a fine, and the seized goods are auctioned off legally at the port of seizure. Repeat confiscations earn a visible flagged marker other players can see, and cleared derelicts make good stash spots for hiding contraband between runs
 
 ### Modern Enhancements
@@ -224,11 +241,12 @@ Format: `[Fuel][Organics][Equipment]`
 
 ## Development Roadmap
 
-The original build list is finished and live: TW2002 style universe generation, ports and trading, ships, the alien system, banking, corporations, combat, planets, dynamic events, NPC trader traffic, seasons with a hall of fame, smuggling, the pirate flotilla, and the BBS terminal mode alongside the cyber one. The session by session history of how it got built lives in PROJECT_STATUS.md and the git log, which is where it belongs.
+The original build list is finished and live: TW2002 style universe generation, ports and trading, ships, the alien system, banking, corporations, combat, planets, the living economy, bounties, derelicts, dynamic events, NPC trader traffic, seasons with a hall of fame, smuggling, the pirate flotilla, and the BBS terminal mode alongside the cyber one. Both modes work on a phone now. The session by session history of how it got built lives in PROJECT_STATUS.md and the git log, which is where it belongs.
 
 Still open:
-- Mobile responsive design improvements
-- Advanced admin tools (player management)
+- HTTPS and a proper domain
+- More admin tools (player management)
+- More season themes beyond Pirate Season
 
 
 ## Running Tests
@@ -242,7 +260,9 @@ npm run test:coverage # With coverage report
 
 ## Documentation
 
+- **PLAYER_GUIDE.md**: How to play, written for players
 - **PROJECT_STATUS.md**: Detailed development status and session context
+- **docs/OPERATIONS.md**: Backups, restores and running the production box
 - **MANUAL_TESTING_GUIDE.md**: Comprehensive manual testing procedures
 - **server/DATABASE_SETUP.md**: Database configuration guide
 
