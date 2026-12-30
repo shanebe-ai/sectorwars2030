@@ -1,11 +1,24 @@
 name: Deploy to production
 
+# Deploys only after CI passes on a push to main, and deploys the exact
+# commit CI tested. The manual button deploys the current main.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to production
@@ -18,7 +31,7 @@ jobs:
             set -e
             cd /home/tradewars
             git fetch origin main
-            git reset --hard origin/main
+            git reset --hard ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'origin/main' }}
             cd server
             npm ci
             npm run build
