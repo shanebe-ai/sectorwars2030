@@ -577,7 +577,14 @@ describe('Smuggling System', () => {
     it('closes markets that ran past their window', async () => {
       const portId = await insertPort(120, 'Port Halcyon');
       await openMarket(120, portId, { banned_tech: { buy: 1, sell: 2 } }, `NOW() - INTERVAL '1 hour'`);
-      await runSmugglingTick();
+      // Pin the dice so the same tick can't open a fresh market at this
+      // port right after closing the old one.
+      const roll = jest.spyOn(Math, 'random').mockReturnValue(0.99);
+      try {
+        await runSmugglingTick();
+      } finally {
+        roll.mockRestore();
+      }
       const market = await testPool.query(
         `SELECT is_open FROM black_markets WHERE universe_id = $1 AND sector_number = 120`,
         [universeId]
