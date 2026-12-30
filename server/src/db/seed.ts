@@ -37,7 +37,7 @@ async function seedDatabase() {
        RETURNING id`,
       [
         'Alpha Universe',
-        'The first universe in TradeWars 2030. A vast expanse of 1000 sectors awaits exploration and conquest.',
+        'The first universe in Sector Wars 2030. A vast expanse of 1000 sectors awaits exploration and conquest.',
         1000,
         100,
         1000,

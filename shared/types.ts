@@ -1,4 +1,4 @@
-// Shared TypeScript types for TradeWars 2030
+// Shared TypeScript types for Sector Wars 2030
 
 export interface User {
   id: number;

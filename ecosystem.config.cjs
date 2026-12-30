@@ -1,4 +1,4 @@
-// Production process list for tmcdonald.ca. Managed with:
+// Production process list for the game server. Managed with:
 //   pm2 startOrRestart ecosystem.config.cjs
 module.exports = {
   apps: [

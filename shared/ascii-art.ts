@@ -1,4 +1,4 @@
-// TradeWars 2030 ASCII Art Assets
+// Sector Wars 2030 ASCII Art Assets
 
 export const logo = `
 ╔════════════════════════════════════════════════════════════════╗
@@ -140,7 +140,7 @@ export const frames = {
   welcome: `
 ╔══════════════════════════════════════════════════════════════════╗
 ║                                                                  ║
-║                    WELCOME TO TRADEWARS 2030                     ║
+║                   WELCOME TO SECTOR WARS 2030                    ║
 ║                                                                  ║
 ║              The Future of Space Trading Has Arrived             ║
 ║                                                                  ║
@@ -160,7 +160,7 @@ export const frames = {
 
   admin: `
 ╔══════════════════════════════════════════════════════════════════╗
-║                     TRADEWARS 2030 - ADMIN PANEL                 ║
+║                  SECTOR WARS 2030: ADMIN PANEL                   ║
 ║                                                                  ║
 ║  ┌──────────────────────────────────────────────────────────┐   ║
 ║  │  ► Universe Management                                   │   ║

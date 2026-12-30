@@ -1,7 +1,7 @@
 {
-  "name": "tradewars-server",
+  "name": "sectorwars-server",
   "version": "1.0.0",
-  "description": "TradeWars 2030 - Backend Server",
+  "description": "Sector Wars 2030 backend server",
   "main": "dist/server/src/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -19,6 +19,7 @@
     "test:coverage": "jest --coverage"
   },
   "keywords": [
+    "sectorwars",
     "tradewars",
     "game",
     "multiplayer"

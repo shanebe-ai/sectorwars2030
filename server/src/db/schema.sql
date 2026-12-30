@@ -1,4 +1,4 @@
--- TradeWars 2030 Database Schema
+-- Sector Wars 2030 Database Schema
 -- Complete schema including all features and migrations
 
 -- ============================================================================

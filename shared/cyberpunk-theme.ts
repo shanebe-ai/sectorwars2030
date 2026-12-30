@@ -1,4 +1,4 @@
-// TradeWars 2030 Cyberpunk Color Scheme
+// Sector Wars 2030 Cyberpunk Color Scheme
 
 export const colors = {
   // Primary neon colors

@@ -2,7 +2,7 @@ import { query, getClient } from '../db/connection';
 import { emitSectorEvent, emitUniverseEvent, emitPlayerEvent } from '../index';
 
 /**
- * Combat Service for TradeWars 2030
+ * Combat Service for Sector Wars 2030
  * 
  * Combat Mechanics (inspired by TradeWars 2002):
  * - Attacker initiates combat (costs 3 turns)
