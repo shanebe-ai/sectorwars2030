@@ -11,8 +11,8 @@
 **Ports**: Backend (3000), Client (5173), Admin (5174)
 
 **Current State**: ✅ Fully functional multiplayer game, deployed to production, with all core features implemented and tested
-**Latest Update**: 2026-12-30. Season chapters, Pirate Season and the universe picker (PR 8, migration 041) merged locally, not deployed yet. Server now refuses to start without JWT_SECRET. Season 1 ended 2026-11-20. Test suite at 339 cases
-**Ready For**: Deploy of PR 8 plus migration 041, then HTTPS with a domain, then multiplayer testing
+**Latest Update**: 2026-12-30. Season chapters, Pirate Season and the universe picker (PR 8, migration 041) are live. Server refuses to start without JWT_SECRET. Sockets need a valid login token and DM alerts only reach the recipient. Deploys wait for CI. Test suite at 353 cases
+**Ready For**: HTTPS with a domain, then multiplayer testing
 
 **Key Files to Review**:
 - [README.md](README.md) - User-facing documentation, feature list
@@ -1103,11 +1103,10 @@ Xenthi, Vorlak, Krynn, Sslith, Zendarr, Thorax, Quell, Nebari, Vedran, Pyrians
 
 ### Utility Scripts
 Located in `server/scripts/`:
-- **resetPassword.js** - Reset user password for testing
+- **resetPassword.js** - Reset a user's password for testing. Reads the database settings from `server/.env`, no passwords in the script
   ```bash
-  cd server && node scripts/resetPassword.js
+  cd server && node scripts/resetPassword.js <username> <new password>
   ```
-  Resets `testplayer` password to `password123`
 
 ## Design Philosophy
 
@@ -1173,7 +1172,13 @@ When implementing new features:
 **Current Session:** Fix pass before the write up: JWT fallback removed, PR 8 merged, docs caught up, rename leftovers cleaned
 **Next Priority:** Push and deploy, run migration 041 by hand, start the first themed season, then HTTPS
 **Recent Changes:**
-- ✅ **Fix pass before the write up (2026-12-30, local, not pushed yet):**
+- ✅ **Second fix pass (2026-12-30):**
+  - Sockets now need a valid JWT to connect. `server/src/utils/socketAuth.ts` checks it, and `join_sector` picks the rooms from the database (the caller's own player in that universe and its current sector). Whatever playerId the client sends is ignored, so nobody can sit in someone else's player room anymore. The client sends its token on connect.
+  - DM alerts (`new_message`) go to the recipient's player room only, not the whole universe. Same payload, so the client didn't change. Broadcasts are still universe wide.
+  - `deploy.yml` runs off CI now (`workflow_run`). It only deploys when CI passed on a push to main, and it resets the server to the exact commit CI tested. There's a manual Run workflow button that deploys current main.
+  - `server/scripts/resetPassword.js` reads the DB settings from `server/.env` and takes the username and new password as arguments. No passwords in the script anymore.
+  - New tests: `socketAuth.test.ts` (10), `messageAlerts.test.ts` (2), `jwtGuard.test.ts` (2). 353 test cases total.
+- ✅ **Fix pass before the write up (2026-12-30, deployed the same night):**
   - `server/src/utils/jwt.ts` no longer falls back to a default secret. The server throws at startup if JWT_SECRET isn't set. The production secret was already different from the one that sat in git history, so this just closes the door for good.
   - PR 8 merged into main locally: season chapters, Pirate Season and the universe picker. Migration 041 has to be run by hand with psql AFTER the deploy, since the file only lands on the server with that push. Until it runs, the code acts like before, except starting a season says migration 041 isn't applied. It's additive and safe to re run, and it has its GRANTs.
   - README, PLAYER_GUIDE and this file caught up on everything since Oct 22: living economy, bounties, derelicts and anomalies, all seven dynamic events, 11 ships (no Dreadnought), mobile done, season chapters, universe picker.

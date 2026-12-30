@@ -21,6 +21,24 @@ All `/api` routes are rate limited per client IP. `/health` and Socket.io are no
   their IP.
 * Counters live in memory and reset when pm2 restarts the server.
 
+## Deploys
+
+`.github/workflows/deploy.yml` waits for CI. When CI passes on a push to
+main, the deploy SSHes in, resets `/home/tradewars` to the exact commit CI
+tested, builds, runs the schema step, restarts pm2 and checks `/health`. If CI
+fails, nothing deploys. To redeploy current main by hand, use "Deploy to
+production", "Run workflow" in the Actions tab.
+
+Numbered migrations still get run by hand with psql after the deploy that
+brings them in.
+
+## Sockets
+
+Socket.io connections need the player's login token (the client sends it as
+`auth.token`). No token or a bad one and the connection is refused. The server
+picks the rooms itself from the database: the player's own room, their
+universe and their current sector. DM alerts go only to the recipient's room.
+
 ## Database backups
 
 `.github/workflows/backup.yml` runs every night at 07:17 UTC (about 3am
