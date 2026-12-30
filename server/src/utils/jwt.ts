@@ -3,7 +3,14 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'default_secret_change_me';
+const JWT_SECRET: string = process.env.JWT_SECRET || '';
+
+// No fallback secret: a guessable default would let anyone sign tokens,
+// admin ones included. Refuse to start instead.
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET is not set. Add it to server/.env (see .env.example) before starting the server.');
+}
+
 const JWT_EXPIRES_IN = '7d'; // Token expires in 7 days
 
 export interface JwtPayload {
