@@ -716,9 +716,9 @@ Modern web-based multiplayer space trading game with ASCII art, cyberpunk aesthe
   - ✅ Ship Log unread alerts and sorting
 
 **Servers Currently Running (Network Accessible):**
-- Backend: http://localhost:3000 (or http://37.27.80.77:3000)
-- Client: http://localhost:5173 (or http://37.27.80.77:5173)
-- Admin: http://localhost:5174 (or http://37.27.80.77:5174)
+- Backend: http://localhost:3000 (live: https://sectorwars2030.com/api through nginx)
+- Client: http://localhost:5173 (live: https://sectorwars2030.com)
+- Admin: http://localhost:5174 (live: https://admin.sectorwars2030.com)
 
 **Ready For:**
 - **TESTING COMPLETE:** Economy & combat rebalancing fully tested and verified! ✅

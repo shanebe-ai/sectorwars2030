@@ -37,6 +37,19 @@ ports (5173, 5174) they use port 3000 on the same host, anywhere else they
 use the page's own address. So the old IP links keep working, and nothing
 in the build hardcodes a host.
 
+Watch out for leftover env files on the server. `client/.env` and
+`admin/.env.local` both had `VITE_API_URL=http://37.27.80.77:3000` from the
+old setup. They're gitignored, so deploys never touch them, and Vite still
+bakes that value into the build. On https the browser then blocks the http
+call and register or login just says "Load failed". Fixed Dec 31 by
+commenting the line out and rebuilding. Keep `VITE_API_URL` out of every
+`.env*` file in `client/` and `admin/` on the server. Quick check, no output
+means clean:
+
+```
+grep -rl "37.27.80.77:3000" /home/tradewars/client/dist/assets /home/tradewars/admin/dist/assets
+```
+
 One time setup on the server, as root, after the deploy that brings in
 `deploy/nginx/`:
 
@@ -77,9 +90,11 @@ Heads up: certbot edits the copy in `/etc/nginx/sites-available/`, not the
 one in the repo. If the repo file changes later, copy it over again and rerun
 the certbot command so it adds its 443 block back.
 
-The old links (http://37.27.80.77:5173 and :5174) keep working for now. Once
-everyone is on the domain, ports 3000, 5173 and 5174 can be closed in ufw
-since nginx reaches them on localhost.
+The old links (http://37.27.80.77:5173 and :5174) are closed now. Since Dec 31
+ufw is on with default deny incoming and only 22, 80, 443, 3001:3005 and 4004
+allowed, so 3000, 5173 and 5174 only answer on localhost, which is all nginx
+needs. Any new app on its own port needs a `ufw allow` before it shows up
+from outside.
 
 ## Deploys
 
