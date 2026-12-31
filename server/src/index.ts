@@ -67,6 +67,10 @@ const defaultOrigins = [
   'http://37.27.80.77:5176',
   // add bare-IP without port to allow socket probing from default origins
   'http://37.27.80.77',
+  // production domain behind nginx with HTTPS
+  'https://sectorwars2030.com',
+  'https://www.sectorwars2030.com',
+  'https://admin.sectorwars2030.com',
 ];
 
 const allowedOrigins = Array.from(new Set([

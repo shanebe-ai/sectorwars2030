@@ -1,11 +1,24 @@
-// Prefer env override, otherwise derive API host from the current page host.
-// This lets IP-based access (e.g., http://37.27.80.77:5173) talk to the API on port 3000.
-// NOTE: Do NOT include /api here - it's added by individual fetch calls
-const derivedHost =
-  typeof window !== 'undefined'
-    ? window.location.hostname
-    : 'localhost';
+// Where the client finds the API.
+// 1. VITE_API_URL wins when it is set (for example in a local .env file).
+// 2. Opened on the vite ports (dev, or the old http://37.27.80.77:5173 link):
+//    the API is on port 3000 of the same host.
+// 3. Anything else (https://sectorwars2030.com behind nginx): same origin,
+//    nginx passes /api and /socket.io through to the server.
+// NOTE: Do NOT include /api here, it's added by individual fetch calls
+const VITE_PORTS = ['5173', '5174', '5175', '5176'];
 
-export const API_URL =
-  import.meta.env.VITE_API_URL ||
-  `http://${derivedHost}:3000`;
+function getApiUrl(): string {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (typeof window === 'undefined') {
+    return 'http://localhost:3000';
+  }
+  const { protocol, hostname, port, origin } = window.location;
+  if (VITE_PORTS.includes(port)) {
+    return `${protocol}//${hostname}:3000`;
+  }
+  return origin;
+}
+
+export const API_URL = getApiUrl();

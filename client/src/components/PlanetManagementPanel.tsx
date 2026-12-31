@@ -3,7 +3,7 @@ import { useAutoScroll } from '../hooks/useAutoScroll';
 import ShipArt from './bbs/ShipArt';
 import { planetArtKey, planetClassLabel } from './bbs/artCatalog';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+import { API_URL } from '../config/api';
 
 interface CitadelInfo {
   level: number;

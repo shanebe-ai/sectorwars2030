@@ -7,6 +7,7 @@
 import { useState, useEffect } from 'react';
 import type { AlienCommunication, AlienCommsResponse } from '../../../shared/types';
 import '../styles/cyberpunk.css';
+import { API_URL } from '../config/api';
 
 interface AlienCommsPanelProps {
   onClose: () => void;
@@ -24,7 +25,7 @@ export default function AlienCommsPanel({ onClose }: AlienCommsPanelProps) {
   const loadCommunications = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/aliens/comms`, {
+      const response = await fetch(`${API_URL}/api/aliens/comms`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

@@ -8,11 +8,11 @@
 **Repository**: shanebe-ai/sectorwars2030
 **Author**: Shane Bennett (shanebe-ai, shanebe@live.com)
 **Tech Stack**: React 19 + Vite + TypeScript (frontend), Node.js + Express + TypeScript + Socket.io (backend), PostgreSQL (database)
-**Ports**: Backend (3000), Client (5173), Admin (5174)
+**Ports**: Backend (3000), Client (5173), Admin (5174); production goes through nginx on 80 and 443 at sectorwars2030.com
 
 **Current State**: ✅ Fully functional multiplayer game, deployed to production, with all core features implemented and tested
-**Latest Update**: 2026-12-30. Season chapters, Pirate Season and the universe picker (PR 8, migration 041) are live. Server refuses to start without JWT_SECRET. Sockets need a valid login token and DM alerts only reach the recipient. Deploys wait for CI. Test suite at 353 cases
-**Ready For**: HTTPS with a domain, then multiplayer testing
+**Latest Update**: 2026-12-31. Domain and HTTPS: sectorwars2030.com behind nginx with Let's Encrypt, client and admin call the API on the page's own address, nginx site files in deploy/nginx. 2026-12-30: Season chapters, Pirate Season and the universe picker (PR 8, migration 041) are live. Server refuses to start without JWT_SECRET. Sockets need a valid login token and DM alerts only reach the recipient. Deploys wait for CI. Test suite at 353 cases
+**Ready For**: Multiplayer testing on https://sectorwars2030.com
 
 **Key Files to Review**:
 - [README.md](README.md) - User-facing documentation, feature list
@@ -1093,9 +1093,9 @@ Xenthi, Vorlak, Krynn, Sslith, Zendarr, Thorax, Quell, Nebari, Vedran, Pyrians
 
 ### Network/Remote Access
 - All servers bind to `0.0.0.0` for network accessibility
-- Production IP: `37.27.80.77` (configured in CORS)
-- API URL configurable via `VITE_API_URL` environment variable
-- Production configs in `.env.production` files
+- Production: https://sectorwars2030.com (game) and https://admin.sectorwars2030.com (admin) through nginx on 37.27.80.77; site files in `deploy/nginx/`, setup in docs/OPERATIONS.md
+- Client and admin derive the API from the page: vite ports use :3000 on the same host, anything else uses the page's own address
+- `VITE_API_URL` still overrides that when set (local .env only, production builds leave it unset)
 
 ### Database
 - PostgreSQL on `localhost:5432`
@@ -1167,11 +1167,15 @@ When implementing new features:
 
 ---
 
-**Last Updated:** 2026-12-30
-**Status:** Live in production through the Pirate Flotilla (migration 040). PR 8 merged locally and waiting to go out with the next push. Season 1 ended 2026-11-20
-**Current Session:** Fix pass before the write up: JWT fallback removed, PR 8 merged, docs caught up, rename leftovers cleaned
-**Next Priority:** Push and deploy, run migration 041 by hand, start the first themed season, then HTTPS
+**Last Updated:** 2026-12-31
+**Status:** Live in production through season chapters and Pirate Season (migration 041). Season 1 ended 2026-11-20
+**Current Session:** Domain and HTTPS on sectorwars2030.com
+**Next Priority:** Start the first themed season, multiplayer testing on the domain, the write up
 **Recent Changes:**
+- ✅ **Domain and HTTPS (2026-12-31):**
+  - The game moves to https://sectorwars2030.com (www too), admin to https://admin.sectorwars2030.com. nginx serves the client and admin builds from disk and passes `/api`, `/health` and `/socket.io` (with websocket upgrades) to the server on :3000. Site files in `deploy/nginx/`, Let's Encrypt certificates through certbot. One time server steps are in docs/OPERATIONS.md.
+  - `client/src/config/api.ts` and `admin/src/config/api.ts` no longer hardcode `http://37.27.80.77:3000`. On the vite ports they use :3000 on the same host, anywhere else the page's own address, so the build is the same for the old IP links and the domain. The two `.env.production` files don't set `VITE_API_URL` anymore. PlanetManagementPanel and AlienCommsPanel use the shared API_URL instead of their own localhost fallback.
+  - The three https origins are in the server's default CORS list.
 - ✅ **Second fix pass (2026-12-30):**
   - Sockets now need a valid JWT to connect. `server/src/utils/socketAuth.ts` checks it, and `join_sector` picks the rooms from the database (the caller's own player in that universe and its current sector). Whatever playerId the client sends is ignored, so nobody can sit in someone else's player room anymore. The client sends its token on connect.
   - DM alerts (`new_message`) go to the recipient's player room only, not the whole universe. Same payload, so the client didn't change. Broadcasts are still universe wide.

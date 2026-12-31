@@ -4,6 +4,8 @@ A browser remake of TradeWars 2002, the old BBS space trading game. Built with R
 
 To be clear up front, this is a proof of concept. It's a passion project that shows how I build software with AI agents, not a polished commercial game. It is live, people can play it, and the code is all here.
 
+Play it at https://sectorwars2030.com.
+
 You can play it two ways. **Cyber mode** is the full color version. **BBS mode** is a green screen terminal with the classic TW2002 commands. Both work on desktop and phone.
 
 ## How this gets built
@@ -139,6 +141,8 @@ npm run dev
 
 Admin panel runs on http://localhost:5174
 
+In dev the client and admin talk to the API on port 3000 of whatever host you opened them on. In production nginx serves both builds and passes /api and /socket.io through, so they just use the page's own address. Set VITE_API_URL in a local .env file if you need to point them somewhere else.
+
 ## Database Schema
 
 ### Core Tables
@@ -241,10 +245,9 @@ Format: `[Fuel][Organics][Equipment]`
 
 ## Development Roadmap
 
-The original build list is finished and live: TW2002 style universe generation, ports and trading, ships, the alien system, banking, corporations, combat, planets, the living economy, bounties, derelicts, dynamic events, NPC trader traffic, seasons with a hall of fame, smuggling, the pirate flotilla, and the BBS terminal mode alongside the cyber one. Both modes work on a phone now. The session by session history of how it got built lives in PROJECT_STATUS.md and the git log, which is where it belongs.
+The original build list is finished and live: TW2002 style universe generation, ports and trading, ships, the alien system, banking, corporations, combat, planets, the living economy, bounties, derelicts, dynamic events, NPC trader traffic, seasons with a hall of fame, smuggling, the pirate flotilla, and the BBS terminal mode alongside the cyber one. Both modes work on a phone now. The session by session history of how it got built lives in PROJECT_STATUS.md and the git log, which is where it belongs. It runs at its own domain over HTTPS now, with nginx in front of the server (setup notes in docs/OPERATIONS.md).
 
 Still open:
-- HTTPS and a proper domain
 - More admin tools (player management)
 - More season themes beyond Pirate Season
 

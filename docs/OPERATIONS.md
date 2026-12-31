@@ -16,10 +16,70 @@ All `/api` routes are rate limited per client IP. `/health` and Socket.io are no
 * Successful logins never count toward the login limit.
 * `RATE_LIMIT_DISABLED=true` turns it all off (emergency switch).
 * Client IP: Express trusts `X-Forwarded-For` only from a proxy on the same
-  machine (`TRUST_PROXY` defaults to `loopback`), so it works directly on
-  :3000 today and behind nginx once HTTPS is set up, and clients cannot spoof
-  their IP.
+  machine (`TRUST_PROXY` defaults to `loopback`), so it works behind nginx
+  and directly on :3000, and clients cannot spoof their IP.
 * Counters live in memory and reset when pm2 restarts the server.
+
+## Domain and HTTPS
+
+The game lives at https://sectorwars2030.com (www too) and the admin panel at
+https://admin.sectorwars2030.com. DNS: an A record on `@` to 37.27.80.77, a
+CNAME `www` to `@`, and a CNAME `admin` to `@`.
+
+nginx does the HTTPS part. It serves the built client (`client/dist`) and
+admin (`admin/dist`) straight from disk, and passes `/api`, `/health` and
+`/socket.io` to the server on :3000, with websocket upgrades for Socket.io.
+The site files live in the repo at `deploy/nginx/`. Certificates are free
+ones from Let's Encrypt through certbot, which renews them on its own timer.
+
+The client and admin work out the API address from the page: on the vite
+ports (5173, 5174) they use port 3000 on the same host, anywhere else they
+use the page's own address. So the old IP links keep working, and nothing
+in the build hardcodes a host.
+
+One time setup on the server, as root, after the deploy that brings in
+`deploy/nginx/`:
+
+```
+getent hosts sectorwars2030.com www.sectorwars2030.com admin.sectorwars2030.com
+ls /etc/nginx/sites-enabled
+cp /home/tradewars/deploy/nginx/sectorwars2030.conf /etc/nginx/sites-available/sectorwars2030.conf
+ln -s /etc/nginx/sites-available/sectorwars2030.conf /etc/nginx/sites-enabled/sectorwars2030.conf
+sudo -u www-data test -r /home/tradewars/client/dist/index.html && echo readable
+nginx -t
+systemctl reload nginx
+apt install -y certbot python3-certbot-nginx
+certbot --nginx -d sectorwars2030.com -d www.sectorwars2030.com --redirect
+```
+
+Same again for the admin panel with `admin.sectorwars2030.conf` and
+`certbot --nginx -d admin.sectorwars2030.com --redirect`.
+
+The site files only name the sectorwars2030 hosts and neither one is a
+`default_server`, so other sites on the same nginx (tmcdonald.ca, for
+one) keep their own blocks. certbot only touches the blocks for the names
+passed with `-d`. `nginx -t` checks everything before the reload, and a
+reload is graceful, so nothing already running drops. The `ls` step is
+just to see what's there first and that no `sectorwars2030.conf` exists yet.
+
+If the readable check prints nothing, nginx can't see into `/home/tradewars`.
+`chmod o+x /home/tradewars` fixes that (it lets nginx pass through the
+folder, it doesn't make the files listable).
+
+Checks after:
+
+* `curl -sI http://sectorwars2030.com` answers 301 to https
+* `curl -s https://sectorwars2030.com/health` answers ok with the database connected
+* `certbot renew --dry-run` passes
+* in the game the live alerts still pop up (that's the websocket over wss)
+
+Heads up: certbot edits the copy in `/etc/nginx/sites-available/`, not the
+one in the repo. If the repo file changes later, copy it over again and rerun
+the certbot command so it adds its 443 block back.
+
+The old links (http://37.27.80.77:5173 and :5174) keep working for now. Once
+everyone is on the domain, ports 3000, 5173 and 5174 can be closed in ufw
+since nginx reaches them on localhost.
 
 ## Deploys
 
